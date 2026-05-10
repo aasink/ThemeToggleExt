@@ -3,26 +3,50 @@
   "displayName": "Theme Toggle Extension",
   "publisher": "aasink",
   "description": "VS Code Extension that toggles the theme with a button on the bottom status bar.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "repository": {
-		"type": "git",
-		"url": "https://github.com/aasink/ThemeToggleExt"
-	},
-  "engines": { 
-    "vscode": "^1.80.0" 
+    "type": "git",
+    "url": "https://github.com/aasink/ThemeToggleExt"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
   },
   "extensionKind": ["ui", "workspace"],
   "main": "./src/extension.js",
-  "activationEvents": [ 
-    "onStartupFinished" 
+  "activationEvents": [
+    "onStartupFinished"
   ],
-  "contributes": { 
-    "commands": [ 
-      { 
-        "command": "themeToggle.toggle", 
-        "title": "Toggle Theme" 
-      } 
-    ] 
+  "contributes": {
+    "commands": [
+      {
+        "command": "themeToggle.menu",
+        "title": "Theme Toggle: Menu"
+      },
+      {
+        "command": "themeToggle.toggle",
+        "title": "Theme Toggle: Toggle Theme"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "themeToggle.toggle",
+        "key": "ctrl+shift+t",
+        "mac": "cmd+shift+t"
+      }
+    ],
+    "configuration": {
+      "title": "Theme Toggle",
+      "properties": {
+        "themeToggle.cycle": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": ["Solarized Light", "Default Dark Modern"],
+          "description": "Ordered list of themes to cycle through. Add any installed theme name exactly as it appears in VS Code."
+        }
+      }
+    }
   },
   "dependencies": {}
 }
