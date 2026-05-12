@@ -3,7 +3,7 @@
   "displayName": "Theme Toggle Extension",
   "publisher": "aasink",
   "description": "VS Code Extension that toggles the theme with a button on the bottom status bar.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/aasink/ThemeToggleExt"

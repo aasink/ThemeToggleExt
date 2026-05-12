@@ -8,19 +8,27 @@ function activate(context) {
         100
     );
     toggleBtn.text = "$(paintcan)";
-    toggleBtn.tooltip = "Toggle Theme";
     toggleBtn.command = "themeToggle.toggle";
     toggleBtn.show();
     context.subscriptions.push(toggleBtn);
-
-
+ 
+    // Set tooltip on activation and refresh when theme or cycle changes
+    updateTooltip(toggleBtn);
+    context.subscriptions.push(
+        vscode.workspace.onDidChangeConfiguration(e => {
+            if (e.affectsConfiguration("workbench.colorTheme") ||
+                e.affectsConfiguration("themeToggle.cycle")) {
+                updateTooltip(toggleBtn);
+            }
+        })
+    );
 
     // register commands
     context.subscriptions.push(
         vscode.commands.registerCommand("themeToggle.menu", openMenu)
     );
     context.subscriptions.push(
-        vscode.commands.registerCommand("themeToggle.toggle", toggleTheme)
+        vscode.commands.registerCommand("themeToggle.toggle", () => toggleTheme(toggleBtn))
     );
 }
 
@@ -52,6 +60,19 @@ function getAllInstalledThemes() {
     return themes.sort((a, b) => a.localeCompare(b));
 }
 
+// ──--------------------- Tooltip ──---------------------
+function updateTooltip(btn) {
+    const current = vscode.workspace.getConfiguration("workbench").get("colorTheme");
+    const cycle = getThemeCycle();
+    const next = cycle.length > 0
+        ? cycle[(cycle.indexOf(current) + 1) % cycle.length]
+        : null;
+ 
+    btn.tooltip = next && next !== current
+        ? `Current: ${current} | Next: ${next}`
+        : `Current: ${current}`;
+}
+ 
 
 // ──--------------------- Menu ──---------------------
 async function openMenu() {
@@ -99,27 +120,30 @@ async function openMenu() {
 }
 
 // ──--------------------- Toggle ──---------------------
-function toggleTheme() {
+function toggleTheme(btn) {
     const config = vscode.workspace.getConfiguration("workbench");
     const current = config.get("colorTheme");
     const cycle = getThemeCycle();
-
+ 
     if (cycle.length === 0) {
         vscode.window.showWarningMessage(
             "No themes in your cycle — add some first.",
-            "Manage Themes"
+            "Open Menu"
         ).then(choice => {
-            if (choice === "Manage Themes") manageThemes();
+            if (choice === "Open Menu") openMenu();
         });
         return;
     }
-
+ 
     const idx = cycle.indexOf(current);
     const next = cycle[(idx + 1) % cycle.length];
-
+ 
     config
         .update("colorTheme", next, vscode.ConfigurationTarget.Global)
-        .then(() => vscode.window.setStatusBarMessage(`Switched to ${next}`, 5000));
+        .then(() => {
+            vscode.window.setStatusBarMessage(`Switched to ${next}`, 5000);
+            if (btn) updateTooltip(btn); 
+        });
 }
 
 // ──--------------------- Add Theme ──---------------------
